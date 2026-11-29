@@ -72,12 +72,6 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   });
   if (!session) return null;
 
-  if (session.userId.startsWith("admin:")) {
-    const email = session.userId.slice("admin:".length);
-    if (email !== process.env.ADMIN_EMAIL?.trim().toLowerCase()) return null;
-    return { id: session.userId, email, name: "Administrator", role: "admin" };
-  }
-
   const account = await usersCollection(db).findOne({ _id: session.userId });
   if (!account) return null;
   return {

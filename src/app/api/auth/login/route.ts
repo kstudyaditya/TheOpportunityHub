@@ -1,4 +1,4 @@
-import { hashPassword, createSession, isAccountRole, isValidEmail, passwordsMatch } from "@/lib/auth";
+import { createSession, hashPassword, isAccountRole, isValidEmail, passwordsMatch } from "@/lib/auth";
 import { getDatabase, usersCollection } from "@/lib/mongodb";
 
 export async function POST(request: Request) {
@@ -25,19 +25,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Enter a valid email, password, and account type." }, { status: 400 });
   }
 
-  if (role === "admin") {
-    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminEmail || !adminPassword || adminPassword.length < 12) {
-      return Response.json({ error: "Administrator sign-in is not configured yet." }, { status: 503 });
-    }
-    if (email !== adminEmail || !passwordsMatch(password, adminPassword)) {
-      return Response.json({ error: "Email or password is incorrect." }, { status: 401 });
-    }
-    await createSession(`admin:${adminEmail}`);
-    return Response.json({ success: true, redirectTo: "/admin" });
-  }
-
   const db = await getDatabase();
   const account = await usersCollection(db).findOne({ email });
   const passwordHash = account
@@ -48,5 +35,6 @@ export async function POST(request: Request) {
   }
 
   await createSession(account._id);
-  return Response.json({ success: true, redirectTo: role === "company" ? "/company" : "/student" });
+  const redirectTo = role === "admin" ? "/admin" : role === "company" ? "/company" : "/student";
+  return Response.json({ success: true, redirectTo });
 }
