@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { useEffect } from "react";
 import type { OpportunityRecord, OpportunityType } from "@/lib/opportunity-types";
 
@@ -97,12 +97,8 @@ export default function Home() {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [activeType, setActiveType] = useState<string>("All opportunities");
   const [search, setSearch] = useState("");
-  const [isPostFormOpen, setIsPostFormOpen] = useState(false);
-  const [postMessage, setPostMessage] = useState("");
-  const [postError, setPostError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -150,13 +146,7 @@ export default function Home() {
   }, [pathname]);
 
   function openPostForm() {
-    setIsPostFormOpen(true);
-    setPostMessage("");
-    setPostError("");
-    if (pathname !== "/opportunities") {
-      router.push("/opportunities");
-    }
-    document.getElementById("opportunities")?.scrollIntoView({ behavior: "smooth" });
+    router.push("/login/company");
   }
 
   const filteredOpportunities = useMemo(() => {
@@ -171,65 +161,6 @@ export default function Home() {
       return matchesType && matchesSearch;
     });
   }, [activeType, opportunities, search]);
-
-  async function handlePostOpportunity(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(event.currentTarget);
-    const type = formData.get("type");
-    const title = formData.get("title");
-    const organization = formData.get("organization");
-    const location = formData.get("location");
-
-    if (
-      (type !== "Job" && type !== "Internship" && type !== "Volunteering") ||
-      typeof title !== "string" ||
-      typeof organization !== "string" ||
-      typeof location !== "string"
-    ) {
-      setPostError("Enter a valid opportunity type, title, organization, and location.");
-      return;
-    }
-
-    const cleanTitle = title.trim();
-    const cleanOrganization = organization.trim();
-    const cleanLocation = location.trim();
-
-    if (!cleanTitle || !cleanOrganization || !cleanLocation) {
-      setPostError("Title, organization, and location cannot be blank.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setPostError("");
-    try {
-      const response = await fetch("/api/opportunities", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type,
-          title: cleanTitle,
-          organization: cleanOrganization,
-          location: cleanLocation,
-        }),
-      });
-      if (!response.ok) {
-        throw new Error("Unable to save this opportunity. Please try again.");
-      }
-      const created: OpportunityRecord = await response.json();
-      setOpportunities((current) => [presentOpportunity(created), ...current]);
-      setActiveType("All opportunities");
-      setSearch("");
-      setIsPostFormOpen(false);
-      setPostMessage(`“${cleanTitle}” has been added to the opportunities list.`);
-      form.reset();
-    } catch (error) {
-      console.error("Unable to save opportunity:", error);
-      setPostError(error instanceof Error ? error.message : "Unable to save this opportunity.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
 
   return (
     <>
@@ -262,6 +193,7 @@ export default function Home() {
           <button className="button button-small header-cta" type="button" onClick={openPostForm}>
             Post an opening <ArrowRight small />
           </button>
+          <Link className="header-signin-link" href="/login">Sign in</Link>
         </div>
       </header>
 
@@ -337,66 +269,15 @@ export default function Home() {
               <Link
                 className="text-link"
                 href="/opportunities"
-                aria-expanded={isPostFormOpen}
-                aria-controls="post-opportunity-form"
-                onClick={(event) => {
-                  event.preventDefault();
-                  if (isPostFormOpen) setIsPostFormOpen(false);
-                  else openPostForm();
-                }}
+                onClick={(event) => { event.preventDefault(); openPostForm(); }}
               >
-                {isPostFormOpen ? "Close form" : "Post an opening"} <ArrowRight small />
+                Post an opening <ArrowRight small />
               </Link>
             </div>
 
-            {postMessage && (
-              <p className="post-success" role="status">{postMessage}</p>
-            )}
-            {postError && <p className="data-error" role="alert">{postError}</p>}
-
-            {isPostFormOpen && (
-              <form
-                className="post-opportunity-form"
-                id="post-opportunity-form"
-                onSubmit={handlePostOpportunity}
-              >
-                <div className="post-form-heading">
-                  <div>
-                    <div className="eyebrow"><span /> SHARE AN OPENING</div>
-                    <h3>Tell the community what you’re looking for.</h3>
-                  </div>
-                  <p>Your post will be added to the opportunities list.</p>
-                </div>
-                <div className="post-form-fields">
-                  <label>
-                    Opportunity type
-                    <select name="type" defaultValue="Job" required>
-                      <option value="Job">Job</option>
-                      <option value="Internship">Internship</option>
-                      <option value="Volunteering">Volunteering</option>
-                    </select>
-                  </label>
-                  <label>
-                    Opening title
-                    <input name="title" type="text" placeholder="e.g. Marketing Coordinator" required maxLength={90} />
-                  </label>
-                  <label>
-                    Business or organization
-                    <input name="organization" type="text" placeholder="Your organization name" required maxLength={70} />
-                  </label>
-                  <label>
-                    Location
-                    <input name="location" type="text" placeholder="e.g. Palatine, IL" required maxLength={70} />
-                  </label>
-                </div>
-                <div className="post-form-actions">
-                  <p>Posts are saved to the Opportunity Hub database.</p>
-                  <button className="button" type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Saving…" : "Add opportunity"} <ArrowRight small />
-                  </button>
-                </div>
-              </form>
-            )}
+            <p className="opportunity-review-note">
+              Businesses can submit openings from their account. Every listing is reviewed before it goes live.
+            </p>
 
             <div className="opportunities-toolbar">
               <div className="category-tabs" role="group" aria-label="Filter by opportunity type">
@@ -432,7 +313,7 @@ export default function Home() {
                     <p className="organization-name">{opportunity.organization}</p>
                     <div className="card-footer">
                       <span><PinIcon /> {opportunity.location}</span>
-                      <Link href="/membership" aria-label={`Learn more about ${opportunity.title}`}><ArrowRight /></Link>
+                      <Link href={`/opportunities/${encodeURIComponent(opportunity.id)}`} aria-label={`View ${opportunity.title}`}><ArrowRight /></Link>
                     </div>
                   </article>
                 ))}
@@ -522,6 +403,7 @@ export default function Home() {
             <Link href="/how-it-works">How it works</Link>
             <Link href="/membership">Get involved</Link>
             <Link href="/admin">Admin workspace</Link>
+            <Link href="/login">Student and business sign in</Link>
           </div>
           <span className="footer-location"><PinIcon /> Palatine, Illinois</span>
         </div>

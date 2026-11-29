@@ -3,12 +3,15 @@ import {
   isOpportunityStatus,
   opportunitiesCollection,
 } from "@/lib/mongodb";
+import { requireRole } from "@/lib/auth";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const { user, response } = await requireRole("admin");
+  if (!user) return response;
   let body: unknown;
   try {
     body = await request.json();
@@ -42,6 +45,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
+  const { user, response } = await requireRole("admin");
+  if (!user) return response;
   const { id } = await context.params;
   try {
     const db = await getDatabase();

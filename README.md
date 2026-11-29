@@ -1,28 +1,45 @@
 # Opportunity Hub
 
-A responsive Next.js site for discovering careers, events, and local connections in the Palatine community. Opportunity listings and community member records are stored in MongoDB.
+A free, community-focused website for local jobs, internships, and volunteering in Palatine. Businesses submit openings for admin review; students can apply to approved listings and track their applications.
 
-## Run locally
+## Local setup
 
-1. Install Node.js and start the local MongoDB service.
-2. Install dependencies and start the site:
+1. Install Node.js and start MongoDB.
+2. Copy `.env.example` to `.env.local` and set `ADMIN_EMAIL` plus a unique `ADMIN_PASSWORD` of at least 12 characters.
+3. Install dependencies and start the app:
 
    ```powershell
    npm install
    npm run dev
    ```
 
-3. Open [http://localhost:3000](http://localhost:3000).
+4. Open [http://localhost:3000](http://localhost:3000).
 
-The app connects to `mongodb://127.0.0.1:27017` and uses the `opportunity_hub` database by default. On the first database request it creates the `opportunities`, `members`, and `app_metadata` collections, adds indexes, and seeds the existing preview listings and members if the collections are empty.
+The app uses `mongodb://127.0.0.1:27017` and the `opportunity_hub` database by default. Set `MONGODB_URI` and `MONGODB_DATABASE` to use another database. On its first database request the app creates collections and indexes, and seeds preview listings and community members if those collections are empty.
 
-To use a different local MongoDB URI or database name, copy `.env.example` to `.env.local` and update `MONGODB_URI` and `MONGODB_DATABASE`.
+## Accounts and review
 
-The development and production servers bind to `127.0.0.1` so the unauthenticated admin workspace stays local. Public opportunity submissions are stored as active listings and appear on the site. Listings created from the admin workspace start as pending; publishing, pausing, and deleting listings update MongoDB. Do not expose this server or its admin API to a network or public deployment.
+- Students can register at `/register/student`, browse approved listings, apply, and review their applications at `/student`.
+- Businesses can register at `/register/company`, submit openings for review, and view applications to their approved listings at `/company`.
+- The administrator signs in at `/login/admin` using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables. Admins approve/pause/remove listings and view all applications.
+- New business listings remain pending until an administrator publishes them. Only active listings are returned to the public listings and application form.
+- Shadow-day submissions must include business-hour schedule details. Student applications to shadow days require parent/guardian consent.
+- Passwords are stored as salted scrypt hashes. Sessions use random, server-stored tokens in HTTP-only cookies and expire after seven days.
+
+## Deploying to Vercel
+
+Use a production MongoDB service reachable from Vercel (for example MongoDB Atlas) and set these project environment variables in Vercel:
+
+- `MONGODB_URI`
+- `MONGODB_DATABASE`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD` (at least 12 characters; keep it private)
+
+Then link the repository to the Vercel project and deploy. Never commit `.env.local` or production credentials.
 
 ## Verify and build
 
-```bash
+```powershell
 npm run lint
 npm run build
 ```

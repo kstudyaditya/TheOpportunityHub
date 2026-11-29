@@ -1,9 +1,11 @@
 import { MongoClient, type Db, type Collection } from "mongodb";
 import type {
+  ApplicationRecord,
   MemberRecord,
   OpportunityRecord,
   OpportunityStatus,
   OpportunityType,
+  SessionUser,
 } from "@/lib/opportunity-types";
 
 type OpportunityDocument = Omit<OpportunityRecord, "id" | "createdAt"> & {
@@ -14,6 +16,24 @@ type OpportunityDocument = Omit<OpportunityRecord, "id" | "createdAt"> & {
 type MemberDocument = Omit<MemberRecord, "id" | "joinedAt"> & {
   _id: string;
   joinedAt: Date;
+};
+
+export type UserDocument = Omit<SessionUser, "id"> & {
+  _id: string;
+  passwordSalt: string;
+  passwordHash: string;
+  createdAt: Date;
+};
+
+export type SessionDocument = {
+  _id: string;
+  userId: string;
+  expiresAt: Date;
+};
+
+export type ApplicationDocument = Omit<ApplicationRecord, "id" | "createdAt"> & {
+  _id: string;
+  createdAt: Date;
 };
 
 type MongoCache = {
@@ -121,15 +141,26 @@ async function initializeDatabase(db: Db) {
     ensureCollection(db, "opportunities"),
     ensureCollection(db, "members"),
     ensureCollection(db, "app_metadata"),
+    ensureCollection(db, "users"),
+    ensureCollection(db, "sessions"),
+    ensureCollection(db, "applications"),
   ]);
 
   const opportunities = db.collection<OpportunityDocument>("opportunities");
   const members = db.collection<MemberDocument>("members");
   const metadata = db.collection<{ _id: string; createdAt: Date }>("app_metadata");
+  const users = db.collection<UserDocument>("users");
+  const sessions = db.collection<SessionDocument>("sessions");
+  const applications = db.collection<ApplicationDocument>("applications");
 
   await Promise.all([
     opportunities.createIndex({ status: 1, createdAt: -1 }),
+    opportunities.createIndex({ companyId: 1, createdAt: -1 }),
     members.createIndex({ joinedAt: -1 }),
+    users.createIndex({ email: 1 }, { unique: true }),
+    sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    applications.createIndex({ studentId: 1, opportunityId: 1 }, { unique: true }),
+    applications.createIndex({ opportunityId: 1, createdAt: -1 }),
   ]);
 
   const seedMarker = { _id: "initial-preview-data-v1" };
@@ -181,6 +212,18 @@ export function membersCollection(db: Db): Collection<MemberDocument> {
   return db.collection<MemberDocument>("members");
 }
 
+export function usersCollection(db: Db): Collection<UserDocument> {
+  return db.collection<UserDocument>("users");
+}
+
+export function sessionsCollection(db: Db): Collection<SessionDocument> {
+  return db.collection<SessionDocument>("sessions");
+}
+
+export function applicationsCollection(db: Db): Collection<ApplicationDocument> {
+  return db.collection<ApplicationDocument>("applications");
+}
+
 export function toOpportunityRecord(document: OpportunityDocument): OpportunityRecord {
   const { _id, createdAt, ...fields } = document;
   return { id: _id, ...fields, createdAt: createdAt.toISOString() };
@@ -189,6 +232,11 @@ export function toOpportunityRecord(document: OpportunityDocument): OpportunityR
 export function toMemberRecord(document: MemberDocument): MemberRecord {
   const { _id, joinedAt, ...fields } = document;
   return { id: _id, ...fields, joinedAt: joinedAt.toISOString() };
+}
+
+export function toApplicationRecord(document: ApplicationDocument): ApplicationRecord {
+  const { _id, createdAt, ...fields } = document;
+  return { id: _id, ...fields, createdAt: createdAt.toISOString() };
 }
 
 export function isOpportunityType(value: unknown): value is OpportunityType {

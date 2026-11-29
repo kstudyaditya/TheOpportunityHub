@@ -5,8 +5,11 @@ import {
   opportunitiesCollection,
   toOpportunityRecord,
 } from "@/lib/mongodb";
+import { requireRole } from "@/lib/auth";
 
 export async function POST(request: Request) {
+  const { user, response } = await requireRole("admin");
+  if (!user) return response;
   let body: unknown;
   try {
     body = await request.json();

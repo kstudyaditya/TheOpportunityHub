@@ -2867,3 +2867,511 @@ input:focus-visible {
     display: none;
   }
 }
+
+.header-signin-link {
+  color: #536d63;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.opportunity-review-note {
+  margin-top: 21px;
+  padding: 12px 14px;
+  color: #536d63;
+  background: #f4f3ec;
+  border-left: 2px solid var(--orange);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.account-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 18px;
+  background: var(--cream);
+}
+
+.account-card {
+  width: min(100%, 470px);
+  padding: clamp(24px, 5vw, 42px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 16px 50px rgba(39, 59, 49, 0.07);
+}
+
+.account-brand {
+  display: inline-block;
+  margin-bottom: 36px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.account-brand span {
+  color: #829087;
+  font-family: var(--font-body);
+  font-size: 9px;
+}
+
+.account-eyebrow {
+  color: #9a765c;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.account-card h1,
+.workspace-content > h1,
+.opportunity-detail-card h1 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 40px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.account-intro,
+.workspace-lede {
+  margin-top: 9px;
+  color: #78857e;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.account-form,
+.workspace-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.account-form label,
+.workspace-form label {
+  display: grid;
+  gap: 7px;
+  color: #536e65;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.account-form input,
+.workspace-form input:not([type="checkbox"]),
+.workspace-form select,
+.workspace-form textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #e1ddd3;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 11px;
+}
+
+.workspace-form textarea {
+  min-height: unset;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.account-form label small {
+  color: #8a958c;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.account-submit {
+  width: 100%;
+  margin-top: 3px;
+  cursor: pointer;
+}
+
+.account-submit:disabled,
+.workspace-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-switch {
+  margin-top: 20px;
+  color: #7c8981;
+  font-size: 10px;
+  text-align: center;
+}
+
+.account-switch a,
+.account-roles a,
+.account-home-link,
+.role-choice a {
+  color: #a45e43;
+  font-weight: 600;
+}
+
+.account-roles {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 21px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.account-roles a {
+  font-size: 9px;
+}
+
+.account-home-link {
+  display: block;
+  margin-top: 25px;
+  font-size: 10px;
+  text-align: center;
+}
+
+.account-chooser {
+  width: min(100%, 650px);
+}
+
+.role-choice-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.role-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  background: #faf8f3;
+  border: 1px solid var(--line);
+}
+
+.role-choice h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.role-choice p {
+  margin-top: 4px;
+  color: #77847c;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.role-choice > div:last-child {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 7px;
+  font-size: 9px;
+}
+
+.workspace-page,
+.opportunity-detail-page {
+  min-height: 100vh;
+  background: #f8f6f0;
+}
+
+.workspace-header {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 max(24px, calc((100vw - 1160px) / 2));
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.workspace-header .account-brand {
+  margin: 0;
+}
+
+.workspace-header nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: #64776d;
+  font-size: 10px;
+}
+
+.workspace-header nav button {
+  padding: 8px 11px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid #dfe3d9;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.workspace-content {
+  width: min(1160px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 42px 0 70px;
+}
+
+.workspace-content > h1 {
+  font-size: clamp(32px, 5vw, 43px);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.workspace-column {
+  display: grid;
+  gap: 18px;
+}
+
+.workspace-panel {
+  min-width: 0;
+  padding: clamp(19px, 3vw, 28px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.workspace-panel h2 {
+  margin-top: 7px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.workspace-panel > p:not(.account-eyebrow) {
+  color: #78857e;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.workspace-checkbox {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 9px !important;
+  color: #586e64 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  line-height: 1.6;
+}
+
+.workspace-checkbox input {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  accent-color: var(--ink);
+}
+
+.workspace-hint {
+  color: #879188;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.workspace-form .button {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.workspace-list {
+  display: grid;
+  gap: 0;
+  margin-top: 16px;
+  list-style: none;
+}
+
+.workspace-list li {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid #efede6;
+  color: #7f8a82;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.workspace-list li > strong {
+  color: #304c44;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.workspace-list li a {
+  color: #a45e43;
+}
+
+.workspace-status {
+  justify-self: start;
+  padding: 4px 8px;
+  color: #718078;
+  background: #f0f1eb;
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.status-pending {
+  color: #936c37;
+  background: #f6f0e2;
+}
+
+.status-active {
+  color: #4d7959;
+  background: #edf4eb;
+}
+
+.workspace-empty {
+  margin-top: 14px;
+  color: #879188;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.workspace-empty a,
+.workspace-notice a {
+  color: #a45e43;
+  font-weight: 600;
+}
+
+.workspace-notice {
+  margin-top: 15px;
+  padding: 12px 14px;
+  color: #3b7258;
+  background: #edf4ea;
+  border: 1px solid #d7e6d3;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.student-workspace {
+  max-width: 850px;
+}
+
+.opportunity-detail-content {
+  display: grid;
+  width: min(880px, calc(100% - 40px));
+  gap: 17px;
+  margin: 0 auto;
+  padding: 35px 0 65px;
+}
+
+.detail-back-link {
+  color: #60766b;
+  font-size: 10px;
+}
+
+.opportunity-detail-card h1 {
+  margin-top: 11px;
+}
+
+.opportunity-detail-card h2 {
+  margin-top: 26px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.detail-organization {
+  margin-top: 8px;
+  color: #7c8981;
+  font-size: 11px;
+}
+
+.detail-copy {
+  margin-top: 8px;
+  color: #687970;
+  font-size: 11px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+.shadow-day-notice {
+  margin-top: 22px;
+  padding: 13px;
+  color: #795b37;
+  background: #f8f1e4;
+  border: 1px solid #eadfc9;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.application-panel .workspace-form {
+  gap: 13px;
+}
+
+.application-panel .workspace-form > p {
+  color: #7d8981;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.admin-signout-button {
+  padding: 7px 10px;
+  color: #68776e;
+  background: transparent;
+  border: 1px solid #e5e2d9;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.admin-review-description {
+  display: -webkit-box;
+  max-width: 290px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .workspace-header {
+    min-height: 62px;
+    padding-inline: 16px;
+  }
+
+  .workspace-header nav {
+    gap: 10px;
+    font-size: 9px;
+  }
+
+  .workspace-header .account-brand {
+    font-size: 16px;
+  }
+
+  .workspace-content {
+    width: calc(100% - 32px);
+    padding-top: 29px;
+  }
+
+  .role-choice {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .role-choice > div:last-child {
+    display: flex;
+    gap: 14px;
+  }
+}

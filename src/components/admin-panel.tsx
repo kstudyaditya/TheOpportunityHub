@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type {
+  ApplicationRecord,
   MemberRecord,
   OpportunityRecord,
   OpportunityStatus,
 } from "@/lib/opportunity-types";
 
-type AdminSection = "Overview" | "Opportunities" | "Members";
+type AdminSection = "Overview" | "Opportunities" | "Applications" | "Members";
 type Listing = OpportunityRecord;
 type Member = MemberRecord;
 type ListingStatus = OpportunityStatus;
@@ -16,6 +18,7 @@ type ListingStatus = OpportunityStatus;
 const navigation: { label: AdminSection; icon: string }[] = [
   { label: "Overview", icon: "grid" },
   { label: "Opportunities", icon: "briefcase" },
+  { label: "Applications", icon: "users" },
   { label: "Members", icon: "users" },
 ];
 
@@ -86,9 +89,11 @@ function memberInitials(name: string) {
 }
 
 export default function AdminPanel() {
+  const router = useRouter();
   const [section, setSection] = useState<AdminSection>("Overview");
   const [listings, setListings] = useState<Listing[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
+  const [applications, setApplications] = useState<ApplicationRecord[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All listings");
   const [showForm, setShowForm] = useState(false);
@@ -107,10 +112,11 @@ export default function AdminPanel() {
         if (!response.ok) {
           throw new Error("Unable to load admin data from the database.");
         }
-        const data: { listings: Listing[]; members: Member[] } = await response.json();
+        const data: { listings: Listing[]; members: Member[]; applications: ApplicationRecord[] } = await response.json();
         if (isCurrent) {
           setListings(data.listings);
           setMembers(data.members);
+          setApplications(data.applications);
           setDataError("");
         }
       } catch (error) {
@@ -224,6 +230,16 @@ export default function AdminPanel() {
     }
   }
 
+  async function signOut() {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (!response.ok) {
+      setDataError("Unable to sign out. Please try again.");
+      return;
+    }
+    router.push("/");
+    router.refresh();
+  }
+
   const activeCount = listings.filter((listing) => listing.status === "Active").length;
   const pendingCount = listings.filter((listing) => listing.status === "Pending").length;
   const filteredMembers = members.filter((member) =>
@@ -279,6 +295,9 @@ export default function AdminPanel() {
               {item.label === "Opportunities" && pendingCount > 0 && (
                 <span className="admin-nav-count">{pendingCount}</span>
               )}
+              {item.label === "Applications" && applications.length > 0 && (
+                <span className="admin-nav-count">{applications.length}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -299,17 +318,12 @@ export default function AdminPanel() {
         <header className="admin-topbar">
           <div className="admin-breadcrumb"><span>Workspace</span><Icon name="chevron" size={14} /><strong>{section}</strong></div>
           <div className="admin-topbar-right">
-            <span className="admin-preview-chip"><span /> Local database</span>
+            <button className="admin-signout-button" type="button" onClick={signOut}>Sign out</button>
             <span className="admin-avatar" aria-label="Administrator">A</span>
           </div>
         </header>
 
         <main className="admin-content">
-          <div className="admin-demo-notice" role="note">
-            <span className="admin-notice-mark">i</span>
-            <p><strong>Local mode</strong> — Changes are stored in MongoDB on this machine. This admin workspace has no sign-in and must not be exposed publicly.</p>
-          </div>
-
           {notice && <p className="admin-action-notice" role="status"><Icon name="check" size={15} />{notice}</p>}
           {dataError && <p className="data-error" role="alert">{dataError}</p>}
 
@@ -328,7 +342,7 @@ export default function AdminPanel() {
             </button>
           </div>
 
-          {section !== "Members" && (
+          {section !== "Members" && section !== "Applications" && (
             <>
               <section className="admin-stats" aria-label="Community overview">
                 <article className="admin-stat-card">
@@ -417,7 +431,7 @@ export default function AdminPanel() {
                           <td>
                             <div className="admin-listing-cell">
                               <span className={`admin-org-avatar tone-${listing.id.charCodeAt(0) % 3}`}>{listing.organization.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>
-                              <span><strong>{listing.title}</strong><small>{listing.organization}</small></span>
+                              <span><strong>{listing.title}</strong><small>{listing.organization} · {listing.location}</small>{listing.description && <small className="admin-review-description">{listing.description}</small>}</span>
                             </div>
                           </td>
                           <td><span className="admin-type-label">{listing.type}</span></td>
@@ -439,6 +453,28 @@ export default function AdminPanel() {
                 <div className="admin-table-footer"><span>Showing {section === "Overview" ? Math.min(4, filteredListings.length) : filteredListings.length} of {filteredListings.length} listings</span><span>Local MongoDB data</span></div>
               </section>
             </>
+          )}
+
+          {section === "Applications" && (
+            <section className="admin-panel-card admin-members-card">
+              <div className="admin-card-heading"><div><h2>Student applications</h2><p>Applications attached to approved opportunities.</p></div><span className="admin-member-total">{applications.length} applications</span></div>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead><tr><th>STUDENT</th><th>OPPORTUNITY</th><th>BUSINESS</th><th>APPLIED</th><th>CONSENT</th></tr></thead>
+                  <tbody>{applications.map((application) => (
+                    <tr key={application.id}>
+                      <td><div className="admin-listing-cell"><span className="admin-member-avatar sage">{memberInitials(application.studentName)}</span><span><strong>{application.studentName}</strong><small>{application.studentEmail}</small><small>{application.message || "No message included"}</small></span></div></td>
+                      <td>{application.opportunityTitle}</td>
+                      <td className="admin-member-org">{application.organization}</td>
+                      <td className="admin-date-cell">{formatDate(application.createdAt)}</td>
+                      <td>{application.guardianConsent ? "Confirmed" : "—"}</td>
+                    </tr>
+                  ))}
+                    {applications.length === 0 && <tr><td className="admin-table-empty" colSpan={5}>No applications yet.</td></tr>}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
 
           {section === "Members" && (
